@@ -94,8 +94,8 @@ Port implementations (under `port/`) are reference implementations that depend o
 
 To use ESP Serial Flasher, you need:
 
-- **[CMake](https://cmake.org/) 3.22 or later** - Build system
-- **[Git](https://git-scm.com/)** - For cloning the repository with submodules
+- **[CMake](https://cmake.org/) 3.22 or later** — Build system (required for all platforms **except** Linux, which also supports a traditional [GNU Makefile](Makefile))
+- **[Git](https://git-scm.com/)** — For cloning the repository with submodules
 
 #### Platform Setup
 
@@ -105,7 +105,7 @@ Different host platforms require specific setup procedures:
 - **[STM32](docs/platform-setup.md#stm32-setup)**: Requires [STM32 HAL libraries](https://www.st.com/en/embedded-software/stm32cube-mcu-mpu-packages.html) and [ARM toolchain](https://developer.arm.com/Tools%20and%20Software/GNU%20Toolchain)
 - **[Zephyr](docs/platform-setup.md#zephyr-setup)**: Integrates as [Zephyr](https://zephyrproject.org/) module with specific Kconfig options
 - **[Raspberry Pi Pico](docs/platform-setup.md#raspberry-pi-pico-setup)**: Uses [Pico SDK](https://github.com/raspberrypi/pico-sdk)
-- **[Linux](docs/platform-setup.md#linux-setup)**: For SBCs (Raspberry Pi, BeagleBone, …) and PCs using [libgpiod](https://libgpiod.readthedocs.io/) or DTR/RTS
+- **[Linux](docs/platform-setup.md#linux-setup)**: For SBCs (Raspberry Pi, BeagleBone, …) and PCs using [libgpiod](https://libgpiod.readthedocs.io/) or DTR/RTS. Builds with CMake **or** with the provided [GNU Makefile](Makefile) (no CMake required).
 - **[Custom platforms](docs/supporting-new-platform.md#implementation-steps)**: ESP Serial Flasher can be used as a git submodule with your own custom platform implementation
 
 For detailed setup instructions, see [Platform Setup Guide](docs/platform-setup.md).
@@ -178,6 +178,24 @@ For complete implementation examples, see the [examples](examples/) directory:
 - [Zephyr Example](examples/zephyr_example/) - Zephyr OS integration
 - [Raspberry Pi Pico Example](examples/pi_pico_example/) - RP2040 as host
 - [ESF Demo](https://github.com/Dzarda7/esf-demo) - End-to-end demo flashing ESP targets from an embedded host (M5Stack Dial) over USB CDC ACM; includes SD card image selection and on-device progress UI
+
+### esp32-prog — standalone Linux CLI tool
+
+`esp32-prog` is a ready-to-use command-line flasher for Linux. It links against `libflasher.a` and can flash `.bin` or `.elf` files directly from the terminal with no additional scripting.
+
+```
+esp32-prog [OPTIONS] <file.bin|file.elf>
+esp32-prog [OPTIONS] <addr1>:<file1> [<addr2>:<file2> ...]
+```
+
+Build and install:
+
+```bash
+make tools                         # builds build_make/esp32-prog
+sudo make install install-tools    # installs library + binary to /usr/local
+```
+
+See [tools/README.md](tools/README.md) for full usage and examples.
 
 ### Educational Resources
 

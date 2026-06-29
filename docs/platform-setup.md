@@ -125,7 +125,8 @@ See [examples/pi_pico_example](../examples/pi_pico_example) for a complete imple
 
 ### Prerequisites
 
-- **CMake ≥ 3.22** and a C compiler (gcc / clang)
+- **A C compiler** (gcc / clang) — always required
+- **[CMake](https://cmake.org/) ≥ 3.22** — required for the `examples/linux_example` CMake build; **not** required when building with the root [GNU Makefile](../Makefile)
 - **libgpiod ≥ 2.0** — only required when using GPIO character-device mode for reset/boot control on SBCs (not needed for USB connections)
 
 Install libgpiod on Debian/Ubuntu:
@@ -146,6 +147,34 @@ sudo usermod -aG gpio $USER      # for GPIO character-device access (SBCs)
 
 ### Build
 
+#### Option A — GNU Makefile (no CMake required)
+
+The root [Makefile](../Makefile) builds `libflasher.a` and the `esp32-prog` CLI tool without CMake:
+
+```bash
+# Build the library only
+make
+
+# Build the library + esp32-prog standalone flasher
+make tools
+
+# Enable GPIO control via libgpiod (SBCs)
+make tools LINUX_PORT_GPIO=1
+
+# Install library and headers to /usr/local
+sudo make install
+
+# Also install esp32-prog binary
+sudo make install install-tools
+
+# Custom prefix
+sudo make install install-tools PREFIX=/usr
+```
+
+See [tools/README.md](../tools/README.md) for `esp32-prog` usage and examples.
+
+#### Option B — CMake (linux_example)
+
 ```bash
 cd examples/linux_example
 mkdir -p build && cd build
@@ -159,16 +188,20 @@ cmake -DLINUX_PORT_GPIO=ON ..
 make
 ```
 
-### CMake Variables
+### Build Variables
 
-| Variable          | Default | Description                                                    |
-| ----------------- | ------- | -------------------------------------------------------------- |
-| `PORT`            | —       | Must be `LINUX`                                                |
-| `LINUX_PORT_GPIO` | `OFF`   | Enable GPIO character-device support (requires libgpiod ≥ 2.0) |
+| Variable                            | Default | Description                                                     |
+| ----------------------------------- | ------- | --------------------------------------------------------------- |
+| `PORT`                              | `LINUX` | Port selection (`LINUX` or `USER_DEFINED`)                      |
+| `LINUX_PORT_GPIO`                   | `0`/`OFF` | Enable GPIO character-device support (requires libgpiod ≥ 2.0) |
+| `BUILDDIR` *(Makefile only)*        | `build_make` | Output directory for the GNU Makefile build                |
+| `PREFIX` *(Makefile only)*          | `/usr/local` | Installation prefix                                        |
 
 ### Example Code
 
-See [examples/linux_example](../examples/linux_example) for a complete implementation including run-time options, wiring diagrams, and Raspberry Pi-specific setup steps.
+See [examples/linux_example](../examples/linux_example) for a complete CMake-based implementation including run-time options, wiring diagrams, and Raspberry Pi-specific setup steps.
+
+See [tools/README.md](../tools/README.md) for the standalone `esp32-prog` flasher.
 
 ## Next Steps
 
